@@ -1,9 +1,9 @@
-name: Scrape ESCOM loadshedding programme
+name: Update ESCOM loadshedding programme
 
 on:
   schedule:
     # daily at 06:00 UTC - ESCOM's publish day has varied (Mon/Sat/Sun across
-    # the already-scraped history), and fetch_escom_pdfs.py is idempotent, so
+    # the published schedule history), and fetch_escom_pdfs.py is idempotent, so
     # a no-op run on days with nothing new costs nothing.
     - cron: "0 6 * * *"
   workflow_dispatch: {}
@@ -149,10 +149,10 @@ jobs:
             echo "No new data files - nothing to commit."
             exit 0
           fi
-          branch="bot/scraped-data-$(date -u +%Y%m%d-%H%M%S)"
+          branch="bot/data-update-$(date -u +%Y%m%d-%H%M%S)"
           git checkout -b "$branch"
-          git commit -m "data: add newly scraped loadshedding programme(s)"
+          git commit -m "data: add newly published loadshedding programme(s)"
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
-            --title "data: add newly scraped loadshedding programme(s)" \
-            --body "Automated data update from the weekly scrape workflow."
+            --title "data: add newly published loadshedding programme(s)" \
+            --body "Automated data update from the weekly schedule workflow."
